@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飛天記 帳號刪除說明</title>
+<style>
+  :root { --bg:#fbfaf7; --fg:#22211f; --muted:#6b6862; --line:#e3dfd6; --head:#f2efe8; --accent:#8a5a1c; --danger:#b3261e; --danger-fg:#ffffff; --ok:#2e6b3a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171615; --fg:#e9e6df; --muted:#a29d93; --line:#34312c; --head:#23211e; --accent:#d9a65c; --danger:#e46a5f; --danger-fg:#1a0d0b; --ok:#7cc48a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.7 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 2.2em 0 .6em; padding-top: .4em; border-top: 1px solid var(--line); }
+  p.meta { color: var(--muted); margin: 0 0 1.5em; }
+  a { color: var(--accent); }
+  ul { padding-left: 1.3em; }
+  li { margin: .3em 0; }
+  .table { overflow-x: auto; margin: .8em 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--head); white-space: nowrap; }
+  .card { border: 1px solid var(--line); background: var(--head); border-radius: 10px; padding: 18px 18px 14px; margin: 1em 0; }
+  .card p { margin: 0 0 .8em; }
+  .card .who { font-weight: 600; word-break: break-all; }
+  .card ul { margin: 0 0 .9em; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 10px 18px; min-height: 44px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  button.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-fg); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label.confirm { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 .9em; }
+  label.confirm input { width: 20px; height: 20px; margin-top: 4px; flex: none; }
+  .status { margin: .8em 0 0; color: var(--muted); min-height: 1.7em; }
+  .status.error { color: var(--danger); }
+  .status.done { color: var(--ok); font-weight: 600; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1>飛天記 帳號刪除說明</h1>
+<p class="meta">營運者 김진수（Kim Jinsoo）· 聯絡信箱 <a href="mailto:wow91820@gmail.com">wow91820@gmail.com</a></p>
+<p>飛天記（營運者 김진수（Kim Jinsoo））之 Google 連結帳號與雲端資料，可於本頁面以 Google 登入直接刪除、於遊戲內刪除，或以電子郵件申請刪除。</p>
+
+<h2>1. 於本頁面直接刪除（Google 登入）</h2>
+<p>以連結至遊戲之 Google 帳戶登入後，即可當場刪除。不需要手機或應用程式。</p>
+<ul>
+  <li>刪除期間，請勿以該帳號開啟遊戲。</li>
+  <li>刪除後，原本使用該帳號之手機於下次開啟遊戲時，會將存檔保留於手機內並從頭開始。若要連同手機內之存檔一併刪除，請解除安裝應用程式。</li>
+</ul>
+
+<div class="card" id="web-delete">
+  <noscript><p>此功能需要開啟 JavaScript。請改用第 3 項電子郵件申請。</p></noscript>
+
+  <div id="step-signin">
+    <p>請先以連結至遊戲之 Google 帳戶登入。登入視窗會以新視窗或新分頁開啟。</p>
+    <div class="row"><button class="primary" id="btn-signin" type="button">以 Google 登入</button></div>
+  </div>
+
+  <div id="step-confirm" hidden>
+    <p>已登入之帳戶：<span class="who" id="who"></span></p>
+    <p>將刪除之資料：</p>
+    <ul id="what"></ul>
+    <label class="confirm"><input type="checkbox" id="chk-sure"> <span>我了解刪除後之帳號與遊戲進度無法復原。</span></label>
+    <div class="row">
+      <button class="danger" id="btn-delete" type="button" disabled>刪除帳號</button>
+      <button id="btn-other" type="button">以其他帳戶登入</button>
+    </div>
+  </div>
+
+  <div id="step-done" hidden>
+    <p class="status done" id="done-text">帳號已刪除。雲端存檔、裝置紀錄、首領擊殺紀錄、郵件及 Google 帳戶連結皆已刪除。</p>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</div>
+
+<h2>2. 於遊戲內刪除（立即處理）</h2>
+<p>請於連上網路之狀態下，以最後使用該帳號遊玩之手機進行。</p>
+<ol>
+  <li>開啟遊戲並以角色進入。</li>
+  <li>點選右上角<strong>選單 › 帳號</strong>。</li>
+  <li>點選<strong>刪除帳號</strong>，閱讀說明後點選<strong>繼續</strong>。</li>
+  <li>選擇此手機存檔之處理方式。
+    <ul>
+      <li><strong>保留為訪客存檔</strong>：僅能在此手機繼續遊玩。</li>
+      <li><strong>這支手機的存檔也一併刪除</strong>：從頭開始。</li>
+    </ul>
+  </li>
+  <li>確認將刪除與保留之資料後，<strong>按住紅色按鈕 3 秒</strong>開始刪除。</li>
+  <li>出現 Google 帳戶選擇視窗時，請選擇<strong>同一個 Google 帳戶</strong>。確認後即立即刪除。</li>
+</ol>
+<p>若其他手機已取得該存檔，則只能在該手機上於遊戲內刪除。此時可改用第 1 項方式於本頁面直接刪除。</p>
+
+<h2>3. 以電子郵件申請（10 日內處理）</h2>
+<p>若無法登入 Google 帳戶等而無法使用上述方式，可透過電子郵件申請。</p>
+<ol>
+  <li><strong>請以連結至遊戲之 Google 帳戶的電子郵件地址</strong>寄送至 <a href="mailto:wow91820@gmail.com?subject=飛天記 帳號刪除申請">wow91820@gmail.com</a>。為確認本人身分，由其他地址寄出之申請恕不受理。</li>
+  <li>主旨：<strong>飛天記 帳號刪除申請</strong></li>
+  <li>內文：表明希望刪除帳號。如寫上角色名稱，可加快確認。</li>
+  <li>營運者確認後將於 10 日內刪除，並以同一封郵件回覆處理結果。</li>
+</ol>
+
+<h2>4. 將刪除與保留之資料</h2>
+<p>刪除帳號後，營運者持有之帳號資料將全部立即刪除，不另行保存副本。</p>
+<div class="table"><table>
+  <tr><th>資料</th><th>刪除帳號後</th></tr>
+  <tr><td>Google 帳戶連結（Firebase 帳號）、電子郵件</td><td>立即刪除</td></tr>
+  <tr><td>雲端存檔及前一份存檔</td><td>立即刪除</td></tr>
+  <tr><td>首領擊殺紀錄、裝置紀錄（安裝 ID・裝置型號・應用程式版本・連線時間）</td><td>立即刪除</td></tr>
+  <tr><td>營運者郵件及領取紀錄（領取時間・領取角色）</td><td>立即刪除。尚在期間內之全體郵件的領取紀錄，為防止重複領取會暫時保留，於營運者整理時刪除</td></tr>
+  <tr><td>手機內留存之存檔</td><td>於遊戲內刪除時依所選方式處理（保留為訪客或一併刪除）。於本頁面或以電子郵件刪除時，下次開啟會保留於手機內並從頭開始；如要完全刪除，請解除安裝應用程式</td></tr>
+  <tr><td>使用統計</td><td>未與帳號連結，無法個別查找刪除；於蒐集日起 14 個月後自動刪除</td></tr>
+  <tr><td>廣告資訊</td><td>依 Google 之保存政策</td></tr>
+</table></div>
+<p>已刪除帳號之遊戲進度無法復原。</p>
+
+<h2>5. 保留帳號，僅刪除部分資料</h2>
+<p>不刪除帳號，亦可個別停止或刪除下列資料。</p>
+<ul>
+  <li><strong>僅刪除此手機之存檔</strong>：選單 › 帳號 › 登出。雲端存檔會保留，再次登入即可取回。</li>
+  <li><strong>停止使用統計</strong>：關閉選單 › 設定 › 傳送使用統計。此手機將立即停止傳送。</li>
+  <li><strong>關閉個人化廣告</strong>：於手機設定 › Google › 廣告中重設或刪除廣告 ID。</li>
+</ul>
+
+<h2>6. 聯絡方式</h2>
+<p>有關刪除及個人資料之問題，請寄至 <a href="mailto:wow91820@gmail.com">wow91820@gmail.com</a>（個人資料保護負責人 김진수（Kim Jinsoo））。詳細內容請見<a href="../../privacy/zh-tw/">飛天記 隱私權政策</a>。</p>
+</main>
+
+<script type="module">
+// 번체판 (zh-TW) of docs/web/bicheongi_delete.html — keep the logic identical.
+// Account deletion from the web (비천기, Firebase project "bicheongi"). The player signs in with the Google
+// account linked in the game; this page then deletes exactly what the in-app 계정 삭제 deletes
+// (autoload/CloudSync.gd _delete_account_inner): users/<uid>/saves/main and main_prev, every
+// users/<uid>/devices and users/<uid>/bosses document, then the Firebase account. Firestore rules let only
+// the signed-in owner do this. The values below are public client settings, not secrets.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, deleteUser, signOut, getAdditionalUserInfo }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAUDnzNGS88SDbv7xFS0RBsUIj4DJo-YDc",
+  authDomain: "bicheongi.firebaseapp.com",
+  projectId: "bicheongi",
+});
+const auth = getAuth(app);
+auth.languageCode = "zh-TW";
+const FIRESTORE = "https://firestore.googleapis.com/v1/projects/bicheongi/databases/(default)/documents";
+
+const $ = (id) => document.getElementById(id);
+const show = (step) => {
+  for (const s of ["step-signin", "step-confirm", "step-done"]) $(s).hidden = s !== step;
+};
+const status = (text, kind = "") => {
+  $("status").textContent = text;
+  $("status").className = "status" + (kind ? " " + kind : "");
+};
+
+let user = null;
+let found = null;   // {paths: [...], claims: Set, save: bool, devices: n, bosses: n, mail: n}
+let signedInAt = 0;
+// Firebase deletes an account only within a few minutes of its sign-in; past this the page asks again
+// BEFORE touching anything, so a late tap never leaves the data half deleted.
+const RECENT_MS = 4 * 60 * 1000;
+
+function provider() {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: "select_account" });
+  return p;
+}
+
+function explain(err) {
+  const code = err && err.code ? err.code : "";
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "登入視窗已關閉。請再按一次。";
+  if (code === "auth/popup-blocked") return "瀏覽器封鎖了登入視窗。請允許彈出式視窗後再按一次。";
+  if (code === "auth/unauthorized-domain") return "此頁面網址尚未獲准登入。請改用第 3 項電子郵件申請。";
+  if (code === "auth/network-request-failed") return "請確認網路連線後再試一次。";
+  if (code === "auth/user-mismatch") return "與最初登入之帳戶不同。請選擇同一個 Google 帳戶。";
+  if (code === "auth/requires-recent-login") return "身分確認已逾時。請再按一次刪除帳號。";
+  return "發生問題（" + (code || (err && err.message) || "未知") + "）。請稍後再試，或改用第 3 項電子郵件申請。";
+}
+
+async function firestore(method, path, token) {
+  const url = path.startsWith("http") ? path : `${FIRESTORE}/${path}`;
+  const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}` } });
+  if (method === "DELETE" && r.status === 404) return {};
+  if (!r.ok) throw { code: `firestore/${r.status}`, message: await r.text() };
+  return method === "GET" ? r.json() : {};
+}
+
+async function listNames(collection, token, mask) {
+  const names = [];
+  let page = "";
+  do {
+    const q = `pageSize=100&mask.fieldPaths=${mask}` + (page ? `&pageToken=${encodeURIComponent(page)}` : "");
+    const data = await firestore("GET", `${collection}?${q}`, token);
+    for (const d of data.documents || []) names.push(d.name.split("/documents/")[1]);
+    page = data.nextPageToken || "";
+  } while (page);
+  return names;
+}
+
+async function survey(u) {
+  const token = await u.getIdToken();
+  const uid = u.uid;
+  let save = false;
+  try {
+    await firestore("GET", `users/${uid}/saves/main?mask.fieldPaths=revision`, token);
+    save = true;
+  } catch (e) {
+    if (e.code !== "firestore/404") throw e;
+  }
+  const devices = await listNames(`users/${uid}/devices`, token, "model");
+  const bosses = await listNames(`users/${uid}/bosses`, token, "generation");
+  // the mailbox (admin_tool_v1 §11): personal mail and the record of everyone-mail received
+  const mail = await listNames(`users/${uid}/mail`, token, "claimed_at");
+  const claims = await listNames(`users/${uid}/mail_claims`, token, "claimed_at");
+  return { paths: [`users/${uid}/saves/main`, `users/${uid}/saves/main_prev`, ...devices, ...bosses, ...mail, ...claims],
+           claims: new Set(claims), save, devices: devices.length, bosses: bosses.length, mail: mail.length + claims.length };
+}
+
+async function signIn() {
+  status("登入中…");
+  $("btn-signin").disabled = true;
+  try {
+    const result = await signInWithPopup(auth, provider());
+    user = result.user;
+    signedInAt = Date.now();
+    if (getAdditionalUserInfo(result)?.isNewUser) {
+      // never linked to the game: the sign-in just made an empty login, so take it away again
+      await deleteUser(user).catch(() => signOut(auth));
+      user = null;
+      show("step-signin");
+      status("此 Google 帳戶從未連結遊戲，沒有可刪除之資料。請以連結至遊戲之帳戶重新登入。", "error");
+      return;
+    }
+    status("正在確認此帳號之資料…");
+    found = await survey(user);
+    $("who").textContent = user.email || "（無電子郵件）";
+    const what = $("what");
+    what.replaceChildren(...[
+      found.save ? "雲端存檔及前一份存檔" : "雲端存檔（目前沒有）",
+      `裝置紀錄 ${found.devices} 筆`,
+      `首領擊殺紀錄 ${found.bosses} 筆`,
+      `郵件及領取紀錄 ${found.mail} 筆`,
+      "Google 帳戶連結（Firebase 帳號）",
+    ].map((t) => Object.assign(document.createElement("li"), { textContent: t })));
+    $("chk-sure").checked = false;
+    $("btn-delete").disabled = true;
+    show("step-confirm");
+    status("");
+  } catch (e) {
+    show("step-signin");
+    status(explain(e), "error");
+  } finally {
+    $("btn-signin").disabled = false;
+  }
+}
+
+async function removeAccount() {
+  if (!user || !found) return;
+  $("btn-delete").disabled = true;
+  $("btn-other").disabled = true;
+  try {
+    if (Date.now() - signedInAt > RECENT_MS) {
+      status("為確認本人身分，請以同一個 Google 帳戶再登入一次。");
+      user = (await reauthenticateWithPopup(user, provider())).user;
+      signedInAt = Date.now();
+    }
+    status("刪除中… 請勿關閉視窗。");
+    const token = await user.getIdToken(true);
+    for (const path of found.paths) {
+      try {
+        await firestore("DELETE", path, token);
+      } catch (e) {
+        // a received everyone-mail's record stays while that mail runs (no claiming twice); the operator clears it
+        if (!(e.code === "firestore/403" && found.claims.has(path))) throw e;
+      }
+    }
+    try {
+      await deleteUser(user);
+    } catch (e) {
+      if (e.code === "auth/requires-recent-login") signedInAt = 0;   // the next tap signs in again first
+      throw e;
+    }
+    user = null;
+    found = null;
+    show("step-done");
+    status("");
+  } catch (e) {
+    status(explain(e) + " 可能只刪除了部分資料，請再試一次。", "error");
+    $("btn-delete").disabled = !$("chk-sure").checked;
+    $("btn-other").disabled = false;
+  }
+}
+
+$("btn-signin").addEventListener("click", signIn);
+$("chk-sure").addEventListener("change", () => { $("btn-delete").disabled = !$("chk-sure").checked; });
+$("btn-delete").addEventListener("click", removeAccount);
+// straight into the account picker (no await first, or the browser may block the login window)
+$("btn-other").addEventListener("click", () => { user = null; found = null; signIn(); });
+</script>
+</body>
+</html>
